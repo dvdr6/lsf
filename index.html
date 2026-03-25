@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#360077">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Shrinkly — Skracaj linki za darmo. Bez rejestracji. Na zawsze.">
+  <title>Shrinkly — Skracanie Linków</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/PZsGFQvN/logo.png">
+  <link rel="apple-touch-icon" href="https://i.ibb.co/PZsGFQvN/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ev-50: #f5f0ff;
+      --ev-100: #ede4ff;
+      --ev-200: #ddcdff;
+      --ev-300: #c5a6ff;
+      --ev-400: #ab73ff;
+      --ev-500: #943bff;
+      --ev-600: #8c14ff;
+      --ev-700: #8000ff;
+      --ev-800: #6c01d6;
+      --ev-900: #5903af;
+      --ev-950: #360077;
+      --bg-deep: #0b0020;
+      --card-bg: #1a0045;
+      --card-dark: #130033;
+      --success: #34d399;
+      --error: #f87171;
+      --text-primary: #ffffff;
+      --text-secondary: #ddcdff;
+      --text-muted: #ab73ff;
+    }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      background: var(--ev-950);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+      border-bottom: 1px solid rgba(140,20,255,0.15);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+    .nav-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-github {
+      color: #fff;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      display: flex;
+      align-items: center;
+      -webkit-tap-highlight-color: transparent;
+      padding: 8px;
+      margin: -8px;
+    }
+    .nav-github:hover { opacity: 1; }
+    .nav-github svg { width: 24px; height: 24px; }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px 80px;
+      position: relative;
+    }
+
+    .main-content > * { position: relative; z-index: 1; }
+
+    .glow-accent {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(128,0,255,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 44px;
+      max-width: 600px;
+    }
+
+    .hero-emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
+      display: block;
+      animation: snip 2s ease-in-out infinite;
+    }
+
+    @keyframes snip {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-8deg) scale(1.1); }
+      50% { transform: rotate(0deg) scale(1); }
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--ev-500), var(--ev-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2.5vw, 19px);
+      color: var(--text-secondary);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .input-area {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 32px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 0 0 1.5px var(--ev-950);
+      transition: box-shadow 0.25s;
+    }
+
+    .input-wrapper:focus-within {
+      box-shadow: 0 4px 32px rgba(128,0,255,0.25), 0 0 0 2px var(--ev-700);
+    }
+
+    .url-input {
+      flex: 1;
+      padding: 16px 20px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      font-family: 'Inter', sans-serif;
+      background: var(--card-bg);
+      color: #fff;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 0;
+    }
+
+    .url-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+    .shrink-btn {
+      padding: 16px 28px;
+      background: var(--ev-700);
+      color: #fff;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.3px;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 52px;
+    }
+
+    .shrink-btn:hover { background: var(--ev-600); }
+    .shrink-btn:active { transform: scale(0.97); }
+    .shrink-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .input-error {
+      margin-top: 10px;
+      color: var(--error);
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-error.visible { display: flex; }
+
+    .result-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px 28px 24px;
+      display: none;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      border: 1px solid rgba(140,20,255,0.15);
+    }
+
+    .result-card.visible { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ev-300);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+    }
+
+    .result-url-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 10px;
+      padding: 4px 4px 4px 16px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(140,20,255,0.1);
+    }
+
+    .result-url {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: #fff;
+      word-break: break-all;
+      padding: 10px 0;
+      line-height: 1.5;
+      min-width: 0;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .copy-btn {
+      padding: 10px 18px;
+      background: var(--ev-700);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 44px;
+    }
+
+    .copy-btn:hover { background: var(--ev-600); transform: translateY(-1px); }
+    .copy-btn.copied { background: var(--success); }
+
+    .stats-row {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .stat-item strong { color: #fff; font-weight: 600; }
+
+    .qr-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(140,20,255,0.1);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .qr-code-container {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      min-width: 140px;
+      min-height: 140px;
+    }
+
+    .qr-code-container img {
+      display: block;
+      width: 120px;
+      height: 120px;
+      image-rendering: pixelated;
+    }
+
+    .qr-loading {
+      color: var(--ev-700);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .qr-info { flex: 1; min-width: 180px; }
+
+    .qr-info p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .qr-download-btn {
+      padding: 8px 16px;
+      background: transparent;
+      color: var(--ev-300);
+      border: 1.5px solid var(--ev-300);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 40px;
+    }
+
+    .qr-download-btn:hover { background: var(--ev-300); color: var(--bg-deep); }
+
+    .how-section {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 56px;
+    }
+
+    .how-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .how-card {
+      background: var(--card-dark);
+      border: 1.5px solid rgba(140,20,255,0.12);
+      border-radius: 14px;
+      padding: 24px 18px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .how-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+      border-color: var(--ev-700);
+    }
+
+    .how-card .step-num {
+      width: 36px;
+      height: 36px;
+      background: var(--ev-700);
+      color: #fff;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .how-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .how-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    .limitations {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 36px;
+      background: var(--card-dark);
+      border: 1.5px solid rgba(140,20,255,0.12);
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+
+    .limitations h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ev-300);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .limitations ul { list-style: none; display: grid; gap: 6px; }
+
+    .limitations li {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .limitations li::before {
+      content: "\2022";
+      position: absolute;
+      left: 4px;
+      color: var(--ev-500);
+      font-size: 16px;
+    }
+
+    .footer {
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      border-top: 1px solid rgba(140,20,255,0.1);
+      background: var(--card-dark);
+    }
+
+    .footer span { color: var(--ev-500); }
+
+    .footer .tagline {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--ev-950);
+      font-style: italic;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+      bottom: max(28px, env(safe-area-inset-bottom, 28px));
+    }
+
+    .toast {
+      background: var(--ev-950);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+      animation: toastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1), toastOut 0.3s ease 2s forwards;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(140,20,255,0.2);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      to { opacity: 0; transform: translateY(8px) scale(0.95); }
+    }
+
+    .redirect-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .redirect-overlay .redirect-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(128,0,255,0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(128,0,255,0); }
+    }
+
+    .redirect-overlay p { font-size: 18px; font-weight: 500; margin-bottom: 8px; color: #fff; }
+
+    .redirect-overlay .redirect-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 500px;
+      text-align: center;
+      word-break: break-all;
+      opacity: 0.8;
+    }
+
+    .redirect-overlay .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--ev-950);
+      border-top-color: var(--ev-500);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-top: 20px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-state { text-align: center; }
+    .error-state h2 { font-size: 24px; font-weight: 700; color: #fff; margin: 16px 0 8px; }
+    .error-state p { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; }
+
+    .error-state a {
+      display: inline-block;
+      padding: 12px 28px;
+      background: var(--ev-700);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: background 0.2s;
+      min-height: 44px;
+    }
+
+    .error-state a:hover { background: var(--ev-600); }
+
+    @media (max-width: 600px) {
+      .navbar { padding: 0 16px; }
+      .main-content { padding: 32px 16px 60px; }
+      .input-wrapper { flex-direction: column; border-radius: 14px; }
+      .shrink-btn { padding: 14px; }
+      .result-card { padding: 22px 18px 20px; }
+      .result-url-row { flex-direction: column; padding: 14px; gap: 12px; }
+      .result-url { font-size: 12px; }
+      .copy-btn { width: 100%; justify-content: center; }
+      .how-grid { grid-template-columns: 1fr; }
+      .qr-section { flex-direction: column; align-items: center; text-align: center; }
+      .stats-row { justify-content: center; }
+      .hero { margin-bottom: 32px; }
+      .hero-emoji { font-size: 40px; }
+      .limitations { padding: 16px 18px; }
+    }
+
+    @media (max-width: 360px) {
+      .nav-title { font-size: 18px; }
+      .hero h1 { font-size: 24px; }
+      .hero p { font-size: 15px; }
+    }
+
+    @supports (padding: env(safe-area-inset-bottom)) {
+      .footer { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    }
+
+    ::selection { background: var(--ev-700); color: #fff; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--ev-950); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ev-800); }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="./" class="nav-brand">
+      <img src="https://i.ibb.co/PZsGFQvN/logo.png" alt="Shrinkly" class="logo-icon">
+      <span class="nav-title">Shrinkly</span>
+    </a>
+    <a href="https://github.com/dvdr6" target="_blank" rel="noopener" class="nav-github" title="GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a>
+  </nav>
+
+  <main class="main-content" id="app-ui">
+    <div class="glow-accent"></div>
+
+    <div class="hero">
+      <span class="hero-emoji">&#9986;&#65039;</span>
+      <h1>Skracaj linki <span>błyskawicznie.</span></h1>
+      <p>Darmowe skracanie linków. Bez rejestracji. Na zawsze.</p>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrapper">
+        <input type="url" class="url-input" id="urlInput" placeholder="Wklej swój długi link tutaj..." autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <button class="shrink-btn" id="shrinkBtn">Skróć &#10024;</button>
+      </div>
+      <div class="input-error" id="inputError">
+        <span>&#9888;</span>
+        <span id="errorText">Wprowadź poprawny adres URL</span>
+      </div>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-label">Twój skrócony link</div>
+      <div class="result-url-row">
+        <div class="result-url" id="resultUrl"></div>
+        <button class="copy-btn" id="copyBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span id="copyText">Kopiuj</span>
+        </button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item">&#128207; Oryginał: <strong id="originalLength">0</strong> znaków</div>
+        <div class="stat-item">&#128208; Skrócony: <strong id="shrunkLength">0</strong> znaków</div>
+      </div>
+      <div class="qr-section">
+        <div class="qr-code-container" id="qrContainer">
+          <span class="qr-loading">Kod QR pojawi się tutaj</span>
+        </div>
+        <div class="qr-info">
+          <p>Zeskanuj ten kod QR, aby otworzyć skrócony link na dowolnym urządzeniu.</p>
+          <button class="qr-download-btn" id="qrDownloadBtn">&#11015; Pobierz QR</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-section">
+      <h2 class="how-title">Jak to działa</h2>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="step-num">1</div>
+          <h3>Wklej</h3>
+          <p>Wklej dowolny długi link, który chcesz skrócić.</p>
+        </div>
+        <div class="how-card">
+          <div class="step-num">2</div>
+          <h3>Skróć</h3>
+          <p>Tworzymy prawdziwy, trwały krótki link za pomocą is.gd.</p>
+        </div>
+        <div class="how-card">
+          <div class="step-num">3</div>
+          <h3>Udostępnij</h3>
+          <p>Skopiuj link lub zeskanuj kod QR. Działa na zawsze.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="limitations">
+      <h4>&#128161; Warto wiedzieć</h4>
+      <ul>
+        <li>Krótkie linki są tworzone przez is.gd — darmowe i trwałe</li>
+        <li>Kody QR są generowane lokalnie w Twojej przeglądarce</li>
+        <li>Bez śledzenia, bez analityki, bez rejestracji</li>
+        <li>Działa na każdym urządzeniu z przeglądarką</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Stworzone z <span>&#9829;</span> &middot; Bez śledzenia &middot; 100% za darmo
+    <div class="tagline">Shrinkly — Darmowe skracanie linków. Na zawsze.</div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (function() {
+      var hash = window.location.hash.substring(1);
+      if (!hash) return;
+
+      var decoded = '';
+      try {
+        var base64 = hash.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        decoded = decodeURIComponent(escape(atob(base64)));
+      } catch(e) { decoded = ''; }
+
+      if (!decoded) {
+        document.getElementById('app-ui').innerHTML =
+          '<div class="error-state" style="padding:80px 20px">' +
+          '<div style="font-size:48px">&#128565;</div>' +
+          '<h2>Nieprawidłowy link</h2>' +
+          '<p>Ten skrócony link wygląda na uszkodzony lub nieprawidłowy.</p>' +
+          '<a href="./">Utwórz nowy link</a></div>';
+        return;
+      }
+
+      var overlay = document.createElement('div');
+      overlay.className = 'redirect-overlay';
+      overlay.innerHTML =
+        '<img src="https://i.ibb.co/PZsGFQvN/logo.png" alt="Shrinkly" class="redirect-logo">' +
+        '<p>Przekierowywanie\u2026</p>' +
+        '<div class="redirect-url">' + decoded + '</div>' +
+        '<div class="spinner"></div>';
+      document.body.appendChild(overlay);
+
+      setTimeout(function() { window.location.replace(decoded); }, 600);
+    })();
+
+    var currentQRDataURL = '';
+
+    function makeQR(text, cellSize) {
+      if (typeof qrcode === 'undefined') return null;
+      var qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      var moduleCount = qr.getModuleCount();
+      var margin = 4;
+      var size = moduleCount * cellSize + margin * 2 * cellSize;
+      var canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#1a0045';
+      for (var row = 0; row < moduleCount; row++) {
+        for (var col = 0; col < moduleCount; col++) {
+          if (qr.isDark(row, col)) {
+            ctx.fillRect(
+              (col + margin) * cellSize,
+              (row + margin) * cellSize,
+              cellSize,
+              cellSize
+            );
+          }
+        }
+      }
+      return canvas.toDataURL('image/png');
+    }
+
+    function renderQR(text) {
+      var container = document.getElementById('qrContainer');
+      if (!container) return;
+
+      var dataURL = null;
+      try {
+        dataURL = makeQR(text, 3);
+      } catch(e) {}
+
+      if (dataURL) {
+        currentQRDataURL = dataURL;
+        container.innerHTML = '<img src="' + dataURL + '" alt="Kod QR" style="display:block;width:120px;height:120px;image-rendering:pixelated;">';
+        return;
+      }
+
+      var apiURL = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&format=png&data=' + encodeURIComponent(text);
+      currentQRDataURL = '';
+      var img = document.createElement('img');
+      img.alt = 'Kod QR';
+      img.style.cssText = 'display:block;width:120px;height:120px;';
+      img.src = apiURL;
+      img.onload = function() {
+        container.innerHTML = '';
+        container.appendChild(img);
+        currentQRDataURL = apiURL;
+      };
+      img.onerror = function() {
+        container.innerHTML = '<span class="qr-loading">Nie udało się wygenerować QR</span>';
+      };
+    }
+
+    var urlInput = document.getElementById('urlInput');
+    var shrinkBtn = document.getElementById('shrinkBtn');
+    var inputError = document.getElementById('inputError');
+    var errorText = document.getElementById('errorText');
+    var resultCard = document.getElementById('resultCard');
+    var resultUrl = document.getElementById('resultUrl');
+    var copyBtn = document.getElementById('copyBtn');
+    var copyText = document.getElementById('copyText');
+    var originalLength = document.getElementById('originalLength');
+    var shrunkLength = document.getElementById('shrunkLength');
+    var currentShortURL = '';
+
+    if (shrinkBtn) shrinkBtn.addEventListener('click', handleShrink);
+    if (copyBtn) copyBtn.addEventListener('click', handleCopy);
+
+    var qrDlBtn = document.getElementById('qrDownloadBtn');
+    if (qrDlBtn) qrDlBtn.addEventListener('click', downloadQR);
+
+    if (urlInput) {
+      urlInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') handleShrink();
+      });
+      urlInput.addEventListener('input', function() {
+        inputError.classList.remove('visible');
+      });
+    }
+
+    function isValidURL(string) {
+      try {
+        var url = new URL(string);
+        return url.protocol === 'http:' || url.protocol === 'https:';
+      } catch(e) { return false; }
+    }
+
+    async function handleShrink() {
+      var rawURL = urlInput.value.trim();
+
+      if (!rawURL) {
+        showError('Wprowadź adres URL do skrócenia.');
+        return;
+      }
+
+      if (!/^https?:\/\//i.test(rawURL)) {
+        rawURL = 'https://' + rawURL;
+        urlInput.value = rawURL;
+      }
+
+      if (!isValidURL(rawURL)) {
+        showError('To nie wygląda na prawidłowy adres URL. Spróbuj ponownie.');
+        return;
+      }
+
+      inputError.classList.remove('visible');
+      shrinkBtn.textContent = 'Skracanie\u2026';
+      shrinkBtn.disabled = true;
+
+      var shortURL = '';
+
+      try {
+        var resp = await fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(rawURL));
+        var data = await resp.json();
+        if (data && data.shorturl) shortURL = data.shorturl;
+      } catch(e) {}
+
+      if (!shortURL) {
+        try {
+          var resp2 = await fetch('https://v.gd/create.php?format=json&url=' + encodeURIComponent(rawURL));
+          var data2 = await resp2.json();
+          if (data2 && data2.shorturl) shortURL = data2.shorturl;
+        } catch(e) {}
+      }
+
+      if (!shortURL) {
+        try {
+          var resp3 = await fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(rawURL));
+          var txt = await resp3.text();
+          if (txt && txt.startsWith('http')) shortURL = txt.trim();
+        } catch(e) {}
+      }
+
+      if (!shortURL) {
+        var encoded = btoa(unescape(encodeURIComponent(rawURL)))
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        shortURL = window.location.origin + window.location.pathname + '#' + encoded;
+        showToast('\u26A0\uFE0F API niedostępne \u2014 użyto lokalnego kodowania');
+      }
+
+      shrinkBtn.textContent = 'Skróć \u2728';
+      shrinkBtn.disabled = false;
+
+      currentShortURL = shortURL;
+      resultUrl.textContent = shortURL;
+      originalLength.textContent = rawURL.length;
+      shrunkLength.textContent = shortURL.length;
+
+      copyBtn.classList.remove('copied');
+      copyText.textContent = 'Kopiuj';
+
+      resultCard.classList.remove('visible');
+      void resultCard.offsetWidth;
+      resultCard.classList.add('visible');
+
+      renderQR(shortURL);
+
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('\u2705 Link skrócony pomyślnie!');
+    }
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      inputError.classList.add('visible');
+      urlInput.focus();
+    }
+
+    function handleCopy() {
+      if (!currentShortURL) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentShortURL).then(onCopySuccess).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = currentShortURL;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); onCopySuccess(); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+
+    function onCopySuccess() {
+      copyBtn.classList.add('copied');
+      copyText.textContent = 'Skopiowano!';
+      showToast('\uD83D\uDCCB Skopiowano do schowka!');
+      setTimeout(function() {
+        copyBtn.classList.remove('copied');
+        copyText.textContent = 'Kopiuj';
+      }, 2500);
+    }
+
+    function downloadQR() {
+      if (!currentShortURL) return;
+
+      var dataURL = '';
+      try {
+        dataURL = makeQR(currentShortURL, 10);
+      } catch(e) {}
+
+      if (!dataURL && currentQRDataURL) dataURL = currentQRDataURL;
+
+      if (dataURL && dataURL.startsWith('data:')) {
+        var link = document.createElement('a');
+        link.download = 'shrinkly-qr.png';
+        link.href = dataURL;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('\u2B07\uFE0F Kod QR pobrany!');
+        return;
+      }
+
+      var apiURL = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&data=' + encodeURIComponent(currentShortURL);
+      window.open(apiURL, '_blank');
+      showToast('\u2B07\uFE0F QR otwarty w nowej karcie \u2014 kliknij prawym i zapisz');
+    }
+
+    function showToast(message) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 2500);
+    }
+
+    window.addEventListener('load', function() {
+      if (!window.location.hash && urlInput) urlInput.focus();
+    });
+  </script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
